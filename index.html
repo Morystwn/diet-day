@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diet Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">Diet Tracker</div>
+    <nav class="nav">
+      <button class="btn-ghost" id="toggleLegend" aria-expanded="false">Legend</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap main">
+  <section class="hero">
+    <h1 class="hero-title">Catat kemajuan dietmu setiap hari</h1>
+    <p class="hero-sub">Tandai apakah target harian tercapai, lalu lihat pola kebiasaanmu.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" id="todayBtn">Lihat Hari Ini</button>
+      <button class="btn btn-secondary" id="clearBtn">Reset Semua</button>
+      <button class="btn btn-secondary" id="openMeals">Jadwal Makan</button>
+      <button class="btn btn-secondary" id="openWorkouts">Jadwal Olahraga</button>
+    </div>
+  </section>
+
+  <div class="card">
+    <div class="month" id="monthYear"></div>
+
+    <div class="progress-row" role="region" aria-label="Progress Mingguan" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:160px">
+        <div class="progress-label" style="font-weight:600;color:var(--muted)">Progress Mingguan</div>
+      </div>
+      <div style="flex:2;display:flex;align-items:center;gap:10px;min-width:160px">
+        <div class="progress" style="flex:1;height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden">
+          <div class="progress-fill" id="weekProgress" style="width:0%;height:100%;background:linear-gradient(90deg,var(--accent-1),var(--accent-2));transition:width .4s ease"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="progress-percent" id="weekPercent" aria-live="polite" style="min-width:36px;text-align:right;color:var(--muted);font-weight:600">0%</div>
+          <div class="week-burn" style="min-width:80px;text-align:right;color:var(--muted);font-weight:600">🔥 <span id="weekBurn">0</span> kcal</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+
+    <div class="legend hidden" id="legend">
+        <span><span class="dot success-dot" aria-hidden="true"></span> ✅ Berhasil</span>
+        <span><span class="dot failed-dot" aria-hidden="true"></span> ❌ Gagal</span>
+        <span><span class="dot neutral-dot" aria-hidden="true"></span> ⬜ Belum diisi</span>
+    </div>
+  </div> <!-- .card -->
+
+  <div class="mobile-bar hidden" id="mobileBar" aria-hidden="false">
+    <button class="btn btn-primary" id="markSuccess" aria-label="Tandai Berhasil">✅ Berhasil</button>
+    <button class="btn btn-secondary" id="markFailed" aria-label="Tandai Gagal">❌ Gagal</button>
+    <button class="btn btn-ghost" id="clearToday" aria-label="Hapus status hari ini">Reset</button>
+  </div>
+
+  <!-- Meals Modal -->
+  <div class="modal hidden" id="mealsModal" role="dialog" aria-modal="true" aria-labelledby="mealsTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content card">
+      <h3 id="mealsTitle">Jadwal Makan</h3>
+      <button class="btn btn-ghost close-modal" id="closeMealsTop" aria-label="Tutup">✕</button>
+      <label>Tanggal <input type="date" id="mealsDate" /></label>
+      <div class="form-row" style="display:flex;gap:8px;margin-top:8px">
+        <input id="mealTime" type="time" class="input" />
+        <input id="mealText" type="text" class="input" placeholder="Contoh: Sarapan" />
+        <button class="btn btn-primary" id="addMeal">Tambah</button>
+      </div>
+      <ul id="mealsList" style="margin-top:12px"></ul>
+      <div style="margin-top:12px;text-align:right">
+        <button class="btn btn-ghost" id="closeMeals">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workouts Modal -->
+  <div class="modal hidden" id="workoutsModal" role="dialog" aria-modal="true" aria-labelledby="workoutsTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content card">
+      <h3 id="workoutsTitle">Jadwal Olahraga</h3>
+      <button class="btn btn-ghost close-modal" id="closeWorkoutsTop" aria-label="Tutup">✕</button>
+      <label>Tanggal <input type="date" id="workoutsDate" /></label>
+      <div class="form-row" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <input id="workoutTime" type="time" class="input" />
+        <input id="workoutText" type="text" class="input" placeholder="Contoh: Lari 30 menit" />
+        <input id="workoutCalories" type="number" class="input" placeholder="Kalori (kcal)" min="0" step="1" />
+        <button class="btn btn-primary" id="addWorkout">Tambah</button>
+      </div>
+      <ul id="workoutsList" style="margin-top:12px"></ul>
+      <div class="workout-total" style="margin-top:8px;color:var(--muted);font-weight:600">Total kalori hari ini: <span id="workoutTotal">0</span> kcal</div>
+      <div style="margin-top:12px;text-align:right">
+        <button class="btn btn-ghost" id="closeWorkouts">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+    const calendarEl = document.getElementById("calendar");
+    const monthYearEl = document.getElementById("monthYear");
+
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+
+    const monthName = today.toLocaleString("id-ID", { month: "long" });
+    monthYearEl.innerText = `${monthName} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const dayNames = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+
+    dayNames.forEach(d => {
+        const el = document.createElement("div");
+        el.className = "day-name";
+        el.innerText = d;
+        calendarEl.appendChild(el);
+    });
+
+    for (let i = 0; i < firstDay; i++) {
+        calendarEl.appendChild(document.createElement("div"));
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dObj = new Date(year, month, day);
+        const weekdayShort = dayNames[dObj.getDay()];
+        const dateKey = `${year}-${month}-${day}`;
+        const savedStatus = localStorage.getItem(dateKey);
+        const mealsKey = `${year}-${month}-${day}-meals`;
+        const workoutsKey = `${year}-${month}-${day}-workouts`;
+        const meals = JSON.parse(localStorage.getItem(mealsKey) || '[]');
+        const workouts = JSON.parse(localStorage.getItem(workoutsKey) || '[]');
+        const totalCal = workouts.reduce((s,it)=> s + (Number(it.cal)||0), 0);
+
+        const dayEl = document.createElement("div");
+        dayEl.className = "day";
+        dayEl.setAttribute('role','button');
+        dayEl.setAttribute('tabindex','0');
+
+        if (day === today.getDate()) {
+            dayEl.classList.add("today");
+        }
+
+        if (savedStatus === "success") {
+            dayEl.classList.add("success");
+        } else if (savedStatus === "failed") {
+            dayEl.classList.add("failed");
+        }
+
+        const mealDot = meals.length ? '<span class="mini-dot meal-dot" title="Jadwal Makan">🍽️</span>' : '';
+        const workoutDot = workouts.length ? '<span class="mini-dot workout-dot" title="Jadwal Olahraga">🏋️</span>' : '';
+
+        dayEl.innerHTML = `
+            <div class="weekday">${weekdayShort}</div>
+            <div class="date">${day}</div>
+            <div class="icons" aria-hidden="true">${mealDot}${workoutDot}</div>
+            <div class="status" aria-hidden="true">
+                ${savedStatus === "success" ? "✅" : savedStatus === "failed" ? "❌" : ""}
+            </div>
+        `;
+
+        const statusText = savedStatus ? savedStatus : 'Belum diisi';
+        const calText = workouts.length ? `; Olahraga ${workouts.length} (${totalCal} kcal)` : '';
+        dayEl.setAttribute('aria-label', `${weekdayShort} ${day} ${monthName} ${year} - ${statusText}${calText}`);
+
+        dayEl.onclick = () => {
+            let status = localStorage.getItem(dateKey);
+
+            if (status === "success") {
+                localStorage.setItem(dateKey, "failed");
+            } else if (status === "failed") {
+                localStorage.removeItem(dateKey);
+            } else {
+                localStorage.setItem(dateKey, "success");
+            }
+
+            location.reload();
+        };
+
+        dayEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                dayEl.click();
+            }
+        });
+
+        calendarEl.appendChild(dayEl);
+    }
+
+    // Buttons: scroll to today, reset, legend toggle
+    document.getElementById('todayBtn')?.addEventListener('click', () => {
+        const todayEl = document.querySelector('.day.today');
+        if (todayEl) {
+            todayEl.scrollIntoView({behavior:'smooth', block:'center'});
+            todayEl.classList.add('pulse');
+            setTimeout(()=> todayEl.classList.remove('pulse'), 900);
+        }
+    });
+
+    document.getElementById('clearBtn')?.addEventListener('click', () => {
+        if (confirm('Reset semua data?')) {
+            // Remove only keys belonging to this year-month to be safer
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith(`${year}-`)) {
+                    localStorage.removeItem(key);
+                    i--; // adjust index after removal
+                }
+            }
+            location.reload();
+        }
+    });
+
+    document.getElementById('toggleLegend')?.addEventListener('click', () => {
+        const legendEl = document.getElementById('legend');
+        const btn = document.getElementById('toggleLegend');
+        const isHidden = legendEl.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    // --- Weekly progress calculation ---
+    function updateWeeklyProgress() {
+        const weekStart = new Date(today);
+        weekStart.setDate(today.getDate() - today.getDay()); // Sunday
+
+        let successCount = 0;
+        let totalBurn = 0;
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(weekStart);
+            d.setDate(weekStart.getDate() + i);
+            const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+            if (localStorage.getItem(key) === 'success') successCount++;
+
+            const workoutsKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-workouts`;
+            const items = JSON.parse(localStorage.getItem(workoutsKey) || '[]');
+            totalBurn += items.reduce((s,it)=> s + (Number(it.cal)||0), 0);
+        }
+        const percent = Math.round((successCount / 7) * 100);
+        const fill = document.getElementById('weekProgress');
+        const pctEl = document.getElementById('weekPercent');
+        const burnEl = document.getElementById('weekBurn');
+        if (fill) fill.style.width = `${percent}%`;
+        if (pctEl) pctEl.innerText = `${percent}%`;
+        if (burnEl) burnEl.innerText = `${totalBurn}`;
+    }
+
+    // --- Mobile quick actions ---
+    function setStatusForDate(dateObj, status) {
+        const key = `${dateObj.getFullYear()}-${dateObj.getMonth()}-${dateObj.getDate()}`;
+        if (status === 'clear') {
+            localStorage.removeItem(key);
+        } else {
+            localStorage.setItem(key, status);
+        }
+
+        const todayEl = document.querySelector('.day.today');
+        if (todayEl) {
+            todayEl.classList.remove('success','failed');
+            if (status === 'success') todayEl.classList.add('success');
+            else if (status === 'failed') todayEl.classList.add('failed');
+
+            const s = todayEl.querySelector('.status');
+            if (s) s.textContent = status === 'success' ? '✅' : status === 'failed' ? '❌' : '';
+
+            todayEl.classList.add('pulse');
+            setTimeout(()=> todayEl.classList.remove('pulse'),900);
+        }
+
+        updateWeeklyProgress();
+    }
+
+    document.getElementById('markSuccess')?.addEventListener('click', () => setStatusForDate(today, 'success'));
+    document.getElementById('markFailed')?.addEventListener('click', () => setStatusForDate(today, 'failed'));
+    document.getElementById('clearToday')?.addEventListener('click', () => setStatusForDate(today, 'clear'));
+
+    // Show mobile bar if viewport narrow
+    function showMobileBarIfNeeded() {
+        const bar = document.getElementById('mobileBar');
+        if (!bar) return;
+        if (window.innerWidth <= 520) {
+            bar.classList.remove('hidden');
+            bar.setAttribute('aria-hidden','false');
+            document.body.style.paddingBottom = '82px';
+        } else {
+            bar.classList.add('hidden');
+            bar.setAttribute('aria-hidden','true');
+            document.body.style.paddingBottom = '';
+        }
+    }
+
+    window.addEventListener('resize', showMobileBarIfNeeded);
+window.addEventListener('orientationchange', showMobileBarIfNeeded);
+window.addEventListener('load', showMobileBarIfNeeded);
+
+
+    // initialize
+    updateWeeklyProgress();
+    showMobileBarIfNeeded();
+
+    // --- Utility for schedule keys ---
+    function scheduleKey(dateObj, type) {
+        return `${dateObj.getFullYear()}-${dateObj.getMonth()}-${dateObj.getDate()}-${type}`;
+    }
+
+    // --- Modal helpers ---
+    // Focus-trapping and keyboard-safe modals
+    const activeModals = new Set();
+    function openModal(modal) {
+        modal.classList.remove('hidden');
+        const input = modal.querySelector('input[type="date"]');
+        if (input && !input.value) input.value = new Date().toISOString().slice(0,10);
+
+        // trap focus
+        const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const firstFocusable = focusable[0];
+        const lastFocusable = focusable[focusable.length - 1];
+        const keyHandler = (e) => {
+            if (e.key === 'Tab') {
+                if (e.shiftKey && document.activeElement === firstFocusable) {
+                    e.preventDefault();
+                    lastFocusable.focus();
+                } else if (!e.shiftKey && document.activeElement === lastFocusable) {
+                    e.preventDefault();
+                    firstFocusable.focus();
+                }
+            } else if (e.key === 'Escape') {
+                closeModal(modal);
+            }
+        };
+        modal.__keyHandler = keyHandler;
+        document.addEventListener('keydown', keyHandler);
+        activeModals.add(modal);
+
+        // hide mobile bar when modal open or input focused
+        document.getElementById('mobileBar')?.classList.add('hidden');
+        document.getElementById('mobileBar')?.setAttribute('aria-hidden','true');
+
+        setTimeout(()=> firstFocusable?.focus(), 60);
+    }
+    function closeModal(modal) {
+        modal.classList.add('hidden');
+        if (modal.__keyHandler) {
+            document.removeEventListener('keydown', modal.__keyHandler);
+            delete modal.__keyHandler;
+        }
+        activeModals.delete(modal);
+        // restore mobile bar if viewport small
+        showMobileBarIfNeeded();
+    }
+
+    // --- Meals ---
+    const mealsModal = document.getElementById('mealsModal');
+    const mealsDate = document.getElementById('mealsDate');
+    const mealTime = document.getElementById('mealTime');
+    const mealText = document.getElementById('mealText');
+    const mealsList = document.getElementById('mealsList');
+
+    document.getElementById('openMeals')?.addEventListener('click', () => openModal(mealsModal));
+    document.getElementById('closeMeals')?.addEventListener('click', () => closeModal(mealsModal));
+
+    function renderMealsFor(dateStr) {
+        const d = new Date(dateStr);
+        const key = scheduleKey(d, 'meals');
+        const items = JSON.parse(localStorage.getItem(key) || '[]');
+        mealsList.innerHTML = '';
+        items.forEach((it, idx) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<div class="meta">${it.time} — ${it.text}</div><div><button class="btn btn-ghost" data-idx="${idx}">Hapus</button></div>`;
+            li.querySelector('button')?.addEventListener('click', () => {
+                items.splice(idx,1);
+                localStorage.setItem(key, JSON.stringify(items));
+                renderMealsFor(dateStr);
+                updateWeeklyProgress();
+                updateDayIcons(d.getDate());
+            });
+            mealsList.appendChild(li);
+        });
+    }
+
+    document.getElementById('addMeal')?.addEventListener('click', () => {
+        if (!mealsDate.value || !mealText.value) return alert('Isi tanggal dan deskripsi.');
+        const d = new Date(mealsDate.value);
+        const key = scheduleKey(d, 'meals');
+        const items = JSON.parse(localStorage.getItem(key) || '[]');
+        items.push({time: mealTime.value || '', text: mealText.value});
+        localStorage.setItem(key, JSON.stringify(items));
+        renderMealsFor(mealsDate.value);
+        updateWeeklyProgress();
+        updateDayIcons(d.getDate());
+        mealText.value = '';
+    });
+
+    mealsDate?.addEventListener('change', (e) => renderMealsFor(e.target.value));
+
+    // --- Workouts ---
+    const workoutsModal = document.getElementById('workoutsModal');
+    const workoutsDate = document.getElementById('workoutsDate');
+    const workoutTime = document.getElementById('workoutTime');
+    const workoutText = document.getElementById('workoutText');
+    const workoutsList = document.getElementById('workoutsList');
+
+    document.getElementById('openWorkouts')?.addEventListener('click', () => openModal(workoutsModal));
+    document.getElementById('closeWorkouts')?.addEventListener('click', () => closeModal(workoutsModal));
+
+    function renderWorkoutsFor(dateStr) {
+        const d = new Date(dateStr);
+        const key = scheduleKey(d, 'workouts');
+        const items = JSON.parse(localStorage.getItem(key) || '[]');
+        workoutsList.innerHTML = '';
+        items.forEach((it, idx) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<div class="meta">${it.time} — ${it.text}</div><div><button class="btn btn-ghost" data-idx="${idx}">Hapus</button></div>`;
+            li.querySelector('button')?.addEventListener('click', () => {
+                items.splice(idx,1);
+                localStorage.setItem(key, JSON.stringify(items));
+                renderWorkoutsFor(dateStr);
+                updateWeeklyProgress();
+                updateDayIcons(d.getDate());
+            });
+            workoutsList.appendChild(li);
+        });
+    }
+
+    document.getElementById('addWorkout')?.addEventListener('click', () => {
+        if (!workoutsDate.value || !workoutText.value) return alert('Isi tanggal dan deskripsi.');
+        const d = new Date(workoutsDate.value);
+        const key = scheduleKey(d, 'workouts');
+        const items = JSON.parse(localStorage.getItem(key) || '[]');
+        const cal = Number(document.getElementById('workoutCalories')?.value) || 0;
+        items.push({time: workoutTime.value || '', text: workoutText.value, cal});
+        localStorage.setItem(key, JSON.stringify(items));
+        renderWorkoutsFor(workoutsDate.value);
+        updateWeeklyProgress();
+        updateDayIcons(d.getDate());
+        workoutText.value = '';
+        document.getElementById('workoutCalories').value = '';
+    });
+
+    workoutsDate?.addEventListener('change', (e) => renderWorkoutsFor(e.target.value));
+
+    // Update icons on single day (by day number)
+    function updateDayIcons(dayNumber) {
+        const dayEls = document.querySelectorAll('.day');
+        dayEls.forEach(el => {
+            const dateEl = el.querySelector('.date');
+            if (!dateEl) return;
+            if (Number(dateEl.textContent) === Number(dayNumber)) {
+                const keyMeals = `${year}-${month}-${dayNumber}-meals`;
+                const keyWorkouts = `${year}-${month}-${dayNumber}-workouts`;
+                const meals = JSON.parse(localStorage.getItem(keyMeals) || '[]');
+                const workouts = JSON.parse(localStorage.getItem(keyWorkouts) || '[]');
+                const totalCal = workouts.reduce((s,it)=> s + (Number(it.cal)||0), 0);
+                const icons = el.querySelector('.icons');
+                icons.innerHTML = `${meals.length ? '<span class="mini-dot meal-dot">🍽️</span>' : ''}${workouts.length ? '<span class="mini-dot workout-dot">🏋️</span>' : ''}${totalCal ? '<span class="cal-badge">🔥 '+totalCal+' kcal</span>' : ''}`;
+            }
+        });
+    }
+
+    // Top-close buttons
+    document.getElementById('closeMealsTop')?.addEventListener('click', () => closeModal(mealsModal));
+    document.getElementById('closeWorkoutsTop')?.addEventListener('click', () => closeModal(workoutsModal));
+
+    // Hide mobile bar while typing (avoid it covering the keyboard)
+    const modalInputs = document.querySelectorAll('.modal input, .modal textarea, .modal select');
+    modalInputs.forEach(inp => {
+        inp.addEventListener('focus', () => {
+            document.getElementById('mobileBar')?.classList.add('hidden');
+            document.getElementById('mobileBar')?.setAttribute('aria-hidden','true');
+        });
+        inp.addEventListener('blur', () => {
+            // small timeout to account for next focus
+            setTimeout(showMobileBarIfNeeded, 120);
+        });
+    });
+
+    // Open modals with default date set to today
+    mealsDate.value = new Date().toISOString().slice(0,10);
+    workoutsDate.value = new Date().toISOString().slice(0,10);
+    renderMealsFor(mealsDate.value);
+    renderWorkoutsFor(workoutsDate.value);
+</script>
+
+</body>
+</html>
